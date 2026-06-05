@@ -23,15 +23,26 @@ npm run capture    # 真实触发报错，写出 ./sample_sentry_event.json
 ```
 平级的 `rag` Agent 通过 `../rag-test-frontend/dist` 与 `../rag-test-frontend/sample_sentry_event.json` 读取。
 
-### B. 真实 Sentry + GitHub（生产一致，待接入）
-计划：`@sentry/browser` 上报 + `@sentry/vite-plugin` 以 `hidden` sourcemap 上传 Sentry，
-release 用 git commit SHA 并关联 commit；Agent 经 Sentry API/webhook 取已符号化事件，
-再按 release→SHA 从 GitHub 取源码。步骤见 `rag` 仓库 README 的「生产接入」一节。
+### B. 真实 Sentry + GitHub（生产一致，已接入）
+已内置 `@sentry/browser`（`src/main.ts` 初始化）+ `@sentry/vite-plugin`（`vite.config.ts`）。
+以 `hidden` sourcemap 构建并上传 Sentry，release 用 git commit SHA 并关联 commit：
+
+```bash
+cp .env.example .env   # 填 VITE_SENTRY_DSN 等
+git add -A && git commit -m wip && git push
+export SENTRY_RELEASE=$(git rev-parse HEAD) VITE_SENTRY_RELEASE=$(git rev-parse HEAD)
+export SENTRY_ORG=... SENTRY_PROJECT=... SENTRY_AUTH_TOKEN=... VITE_SENTRY_DSN=...
+npm run build:sentry     # 产出 dist-sentry/ + 上传 sourcemap（无 token 则只构建不上传）
+npm run preview:sentry    # 本地服务压缩产物，点按钮触发报错 → Sentry 自动符号化
+```
+
+Agent 端再配 `SENTRY_*`/`GITHUB_*` 即可拉取分析。完整步骤见 `../rag/README.md`「生产接入」。
 
 ## 脚本
 | 命令 | 作用 |
 | --- | --- |
 | `npm run dev` | 本地开发（浏览器手动触发） |
-| `npm run build` | 打包（minified + sourcemap） |
-| `npm run preview` | 预览打包产物 |
+| `npm run build` | 离线 lib 打包（minified + sourcemap → `dist/`） |
 | `npm run capture` | 触发报错并生成 `sample_sentry_event.json` |
+| `npm run build:sentry` | 应用打包 + hidden sourcemap，上传 Sentry（→ `dist-sentry/`） |
+| `npm run preview:sentry` | 预览 `dist-sentry/` 产物 |

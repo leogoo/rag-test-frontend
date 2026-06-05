@@ -1,6 +1,7 @@
 # 依赖与构建产物（本地 npm install / npm run build 生成）
 node_modules/
 dist/
+dist-sentry/
 
 # 离线样例事件（npm run capture 生成）
 sample_sentry_event.json

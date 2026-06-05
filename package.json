@@ -7,10 +7,15 @@
   "scripts": {
     "dev": "vite",
     "build": "vite build",
-    "preview": "vite preview",
+    "build:sentry": "BUILD_TARGET=sentry vite build",
+    "preview:sentry": "vite preview --outDir dist-sentry",
     "capture": "node scripts/capture-sentry-event.mjs"
   },
+  "dependencies": {
+    "@sentry/browser": "^8.0.0"
+  },
   "devDependencies": {
+    "@sentry/vite-plugin": "^2.22.0",
     "typescript": "^5.4.0",
     "vite": "^5.4.0"
   }
