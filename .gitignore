@@ -1,0 +1,16 @@
+# 依赖与构建产物（本地 npm install / npm run build 生成）
+node_modules/
+dist/
+
+# 离线样例事件（npm run capture 生成）
+sample_sentry_event.json
+
+# 环境变量（含 Sentry DSN / Auth Token），不入库
+.env
+.env.*
+!.env.example
+
+# 杂项
+*.local
+*.tsbuildinfo
+.DS_Store
